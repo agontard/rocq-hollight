@@ -6,10 +6,14 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
+      - '.github/workflows/main.yml'
+      - '_CoqProject'
       - '*.v'
       - 'Makefile'
   push:
     paths:
+      - '.github/workflows/main.yml'
+      - '_CoqProject'
       - '*.v'
       - 'Makefile'
   workflow_dispatch:

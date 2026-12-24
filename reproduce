@@ -127,6 +127,8 @@ install_hollight_deps() {
     start install HOL-Light dependencies
     opam pin -y camlp5 $camlp5_version
     opam install -y --deps-only hol_light.$hollight_version
+    # https://github.com/ocaml/opam/issues/7250
+    # https://github.com/chetmurthy/ledit/issues/9
     opam uninstall ledit
 }
 

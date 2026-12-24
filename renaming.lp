@@ -1,8 +1,6 @@
 // map for renaming dk/lp identifiers (on the right)
 // to Coq expressions (on the left)
 
-//new restriction in lambdapi prohibits greek letters
-builtin "mk_choice" ≔ ε;
 builtin "heq" ≔ =;
 builtin "hex1" ≔ ∃₁;
 builtin "hex1_def" ≔ ∃₁_def;

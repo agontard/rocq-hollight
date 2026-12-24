@@ -1,0 +1,5 @@
+file="aligned_theorems.v" #TODO: this is the file that should be theorems.v
+if test -f $file; then echo "$f already exists." && exit 1; fi
+echo From HOLLight Require Import theorems alignments. > $file
+echo Import theorem_simplification. >> $file
+sed -e "/^[^Axiom]/d" -e "s/Axiom \(\w*\) .*/Definition \1 := simp_thm \1./" theorems.v >> $file

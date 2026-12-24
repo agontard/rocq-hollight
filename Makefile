@@ -1,4 +1,4 @@
-LIBNAME=Multivariate
+LIBNAME=HOLLight
 
 .SUFFIXES:
 

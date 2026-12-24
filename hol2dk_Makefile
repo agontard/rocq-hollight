@@ -27,8 +27,7 @@ HOL2DK := hol2dk --root-path $(ROOT_PATH)
 #=============================================================================
 # lambdapi export options
 
-EXPORT_OPTIONS := --encoding $(HOL2DK_DIR)/encoding.lp --mapping $(MAPPING) --renaming $(RENAMING) --requiring "$(REQUIRING)" --use-notations -w -v 0
-
+EXPORT_OPTIONS := --encoding ..\/..\/encoding.lp --mapping $(MAPPING) --renaming $(RENAMING) --requiring "$(REQUIRING)" --use-notations --parametrized -w -v 0
 #=============================================================================
 # base files (types, constants and axioms)
 
@@ -325,7 +324,9 @@ rm-v:
 opam: $(BASE_FILES:%=%.v) $(BASE)_opam.v
 
 .PHONY: param-rocq
-param-rocq: $(BASE)_param.v
+param-rocq: $(BASE)_param.lp
+	@echo lambdapi export -o stt_rocq $<
+	@lambdapi export -o stt_rocq --encoding ..\/..\/encoding.lp --mapping $(MAPPING) --renaming $(RENAMING) --requiring "$(REQUIRING)" --use-notations $< > $(BASE)_param.v
 
 #=============================================================================
 # merge-spec-vfiles
@@ -387,14 +388,14 @@ endif
 rm-empty-vfiles: $(V_FILES:%=%.rm)
 	-rm -f theory_hol.v $(BASE)_types.v $(BASE)_axioms.v
 	@echo update vo.mk ...
-	@sed -e "s/ theory_hol.vo/ $(ROCQFILES:%=%o)/" -e "s/ $(BASE)_types.vo//" -e "s/ $(BASE)_axioms.vo//" vo.mk > new-vo.mk
+	@sed -e "s/ theory_hol.vo/ $(ROCQFILES:%=%o)/" -e "s/ $(BASE)_types.vo//" -e "s/ $(BASE)_terms.vo//" -e "s/ $(BASE)_axioms.vo//" vo.mk > new-vo.mk
 	@touch -r vo.mk new-vo.mk
 	@cp -p new-vo.mk vo.mk
 	@-rm -f new-vo.mk
 
 %.v.rm: %.v
 	@echo update $<
-	@sed -i -e "/^Require Import $(ROOT_PATH)\.theory_hol\.$$/d" -e "/^Require Import $(ROOT_PATH)\.$(BASE)_types\.$$/d" -e "/^Require Import $(ROOT_PATH)\.$(BASE)_axioms\.$$/d" $<
+	@sed -i -e "s/theory_hol/$(BASE)_theory/" -e "/^Require Import $(ROOT_PATH)\.$(BASE)_types\.$$/d" -e "/^Require Import $(ROOT_PATH)\.$(BASE)_axioms\.$$/d" -e "\/^Require Import $(ROOT_PATH)\.$(BASE)_terms\.$$/d" -e "\/^Require Import $(ROOT_PATH)\.$(BASE)_terms\.$$/d" $<
 
 #=============================================================================
 # vo: check rocq files
@@ -406,7 +407,7 @@ endif
 
 ifeq ($(INCLUDE_LPO_MK),1)
 vo.mk: lpo.mk
-	sed -e 's/\.lp/.v/g' -e "s/^theory_hol.vo:/theory_hol.vo: $(ROCQFILES:%=%o) /" lpo.mk > vo.mk
+	sed -e 's/\.lp/.v/g' -e "s/^theory_hol.vo:/theory_hol.vo: $(ROCQFILES:%=%o) $(BASE)_theory.vo /" lpo.mk > vo.mk
 else
 vo.mk:
 	$(MAKE) INCLUDE_LPO_MK=1 SET_LP_FILES=1 $@

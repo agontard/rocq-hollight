@@ -58,7 +58,7 @@ case $library in
 esac
 
 root_path=HOLLight
-mapping=HOL_Light.lp
+mapping=HOLLight.lp
 renaming=renaming.lp
 base=`basename $hollight_file .ml`
 
@@ -69,7 +69,7 @@ case $library in
         dump_simp_option=;;
 esac
 
-vfiles=HOL_Light.v
+vfiles=HOLLight.v
 
 # we prefix all files by ../../ because commands are run in tmp/output/
 mapping=../../$mapping
@@ -214,15 +214,14 @@ check_proofs() {
 }
 
 change_deps() {
-    sed -e "/\(${base}_\|theory_hol\)/d" -e "s/^\(Require \(Im\|Ex\)port $root_path\.HOL_Light\.\)/\1\nRequire Import $root_path.${base}_theory./" $1
+    sed -e "/\(${base}_\|theory_hol\)/d" -e "s/^\(Require \(Im\|Ex\)port $root_path\.HOLLight\.\)/\1\nRequire Import $root_path.${base}_param./" $1
 }
 
 create_and_check_opam_library() {
     start create opam library
     cd output
-    $make clean-theory
-    $make clean-opam
-    $make theory
+    rm -f ${base}_param.* ${base}_opam.*
+    $make param-rocq
     $make opam
     cd ..
     mkdir -p opam
@@ -230,14 +229,15 @@ create_and_check_opam_library() {
     if test -f Makefile; then $make clean; fi
     cp $vfiles $mkfile ../../Makefile .
     change_deps ../output/${base}_opam.v > theorems.v
-    sed "s/${base}_theory/theory/" -i theorems.v
-    sed -e '/\(Axiom thm_\|Proof.\).*/d' \
+    sed "s/${base}_param/theory/" -i theorems.v
+    # There should be no Opaque command in this file, cf https://github.com/Deducteam/hol2dk/issues/225.
+    sed -e '/\(Axiom thm_\|Proof.\|Opaque \).*/d' \
         -e 's/\(Require Import .*\)/\1\nRecord HOLTheory := {/' \
         -e 's/\(Axiom\|Lemma\) \(.*\)\./  \2;/' \
         -e 's/Definition \(.*\) := .*/  \1;/' \
-        -i ../output/${base}_theory.v
-    echo }. >> ../output/${base}_theory.v
-    sed -e "/\(${base}_\|theory_hol\)/d" ../output/${base}_theory.v > theory.v
+        -i ../output/${base}_param.v
+    echo }. >> ../output/${base}_param.v
+    sed -e "/\(${base}_\|theory_hol\)/d" ../output/${base}_param.v > theory.v
     $make
     cd ..
 }

@@ -12,7 +12,7 @@ hol2dk_commit=ca189be # > 2.1.0
 lambdapi_commit=b159a89 # > 3.1.0
 camlp5_version=8.03.06
 ocaml_version=5.3.0
-rocq_core_version=9.3.0
+rocq_core_version=9.3.1
 rocq_stdlib_version=9.2.0
 
 make="make -j`nproc`"
@@ -187,14 +187,7 @@ config_output_dir() {
     cd output
     if test -f Makefile; then $make clean-all; fi
     hol2dk config $hollight_file $root_path $requiring $vfiles $mkfile --mapping $mapping --renaming $renaming
-    sed -e 's/theory: .*/theory: $(BASE)_theory.lp\n	@echo lambdapi export -o stt_rocq $<\n	@lambdapi export -o stt_rocq --encoding ..\/..\/encoding.lp --mapping $(MAPPING) --renaming $(RENAMING) --requiring "$(REQUIRING)" --use-notations $< > $(BASE)_theory.v/' \
-    -e '/EXPORT_OPTIONS :=/d' \
-    -e 's/.PHONY: theory/EXPORT_OPTIONS := --encoding ..\/..\/encoding.lp --mapping $(MAPPING) --renaming $(RENAMING) --requiring "$(REQUIRING)" --use-notations --parametrized\n\n.PHONY: theory/' \
-    -e 's/@if test \(.*\) $<; fi/@if test \1 -e "\/^Require Import $(ROOT_PATH)\\.$(BASE)_terms\\.$$\/d" -e "\/^Require Import $(ROOT_PATH)\\.$(BASE)_terms\\.$$\/d" $<; fi/' \
-    -e 's/"\/^Require Import $(ROOT_PATH)\\.theory_hol\\.$$\/d"/"s\/theory_hol\/$(BASE)_theory\/"/' \
-    -e 's/\($(ROCQFILES:%=%o)\)/\1 $(BASE)_theory.vo/' \
-    -e 's/types.vo/types.vo\/\/" -e "s\/ $(BASE)_terms.vo/' \
-    -i ./Makefile
+    cp -f ../../hol2dk_Makefile ./Makefile
     cd ..
 }
 

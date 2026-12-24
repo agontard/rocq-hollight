@@ -14,6 +14,8 @@ more details.
 
 **Installation using [opam](https://opam.ocaml.org/)**
 
+<!-- TODO: outdated. Not yet opam ready. -->
+
 Dependencies: [rocq-equations](https://github.com/rocq-prover/equations), [rocq-mathcomp-analysis-stdlib](https://github.com/math-comp/analysis/tree/master/reals_stdlib), [rocq-mathcomp-zify](https://github.com/math-comp/mczify), [coq-fourcolor-reals](https://github.com/coq-community/fourcolor)
 
 ```
@@ -24,7 +26,8 @@ opam install rocq-hollight
 **Usage in a Rocq file**
 
 ```
-Require Import HOLLight.Multivariate.theorems.
+From mathcomp Require Import boot algebra.
+Require Import HOLLight.aligned_theorems.
 Check thm_DIV_DIV.
 ```
 
@@ -63,15 +66,15 @@ Your help is welcome to align more functions!
 
 You can easily contribute by proving the correctness of more mappings in Rocq:
 
-- Look in [Multivariate/terms.v](https://github.com/Deducteam/rocq-hollight/blob/main/Multivariate/terms.v) for the definition of a function symbol, say f, that you want to replace; note that it is followed by a lemma f_DEF stating what f is equal to.
+<!-- TODO: not clear until alignments are better organized -->
+- Look in [alignments.v](https://github.com/Deducteam/rocq-hollight/blob/main/alignments.v) for the definition of a function symbol, say f, that you want to replace; note that it is followed by a lemma f_def stating what f is equal to.
 
-- Copy and paste in [Multivariate/mappings.v](https://github.com/Deducteam/rocq-hollight/blob/main/Multivariate/mappings.v) the lemma f_DEF, and try to prove it if f is replaced by your own function.
-  + If the function comes from a file outside the Multivariate library (e.g. in one of the files from the base HOL-Light library or from HOL-Light's Library/analysis.ml file), you could also try to put the lemma in an earlier file (e.g. [HOL/mappings.v](https://github.com/Deducteam/rocq-hollight/blob/main/HOL/mappings.v) or [Library/analysis.v](https://github.com/Deducteam/rocq-hollight/blob/main/Library/analysis.v))
-  + A wide set of helper tactics is available in [init.v](https://github.com/Deducteam/rocq-hollight/blob/main/init.v#L478) that are made for working with HOL-Light functions and could be worth looking up.
+- Prove the lemma f_def if f is replaced by your own function. Then, replace the field theory.f from the definition of T_of_R with your function or expression 
+  + A wide set of helper tactics is [available](https://github.com/Deducteam/rocq-hollight/blob/main/alignments.v#L140) that are made for working with HOL-Light functions and could be worth looking up.
 
 - Create a [pull request](https://github.com/Deducteam/rocq-hollight/pulls).
 
-You can also propose to change the mapping of some type in one of the mappings files. Every HOL-Light type `A` is axiomatized as being isomorphic to the subset of elements `x` of some already defined type `B` that satisfies some property `p:B->Prop`. `A` can always be mapped to the Rocq type `{x:B|p(x)}` (see [init.v](https://github.com/Deducteam/rocq-hollight/blob/main/init.v#L306)) but it is possible to map it to some more convenient type `A'` by defining two functions:
+You can also propose to change the mapping of some type. Every HOL-Light type `A` is axiomatized as being isomorphic to the subset of elements `x` of some already defined type `B` that satisfies some property `p:B->Prop`. `A` can always be mapped to the Rocq type `{x:B|p(x)}` (see [alignments.v](https://github.com/Deducteam/rocq-hollight/blob/main/alignments.v#L1263)) but it is possible to map it to some more convenient type `A'` by defining two functions:
 
 - `mk:B->A'`
 
